@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>MediScan Pro — AI Health Ecosystem</title>
+  <meta name="description" content="MediScan is an AI-powered health dashboard for symptom analysis, patient management, and medical guidance." />
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-theme="light">
+
+  <!-- ===== LOGIN VIEW (Initial) ===== -->
+  <div id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-logo">🩺</div>
+      <h1 class="login-title">MediScan Pro</h1>
+      <p class="login-subtitle">Advanced AISymptom Dashboard</p>
+      <input type="text" id="usernameInput" class="login-input" placeholder="Username" />
+      <input type="password" id="passwordInput" class="login-input" placeholder="Password" />
+      <button id="loginBtn" class="login-btn" data-i18n="get_started">Get Started</button>
+    </div>
+  </div>
+
+  <!-- ===== APP VIEW (Post-Login) ===== -->
+  <div id="appView" style="display: none;">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="nav-brand" style="margin-bottom: 2rem;">
+        <span style="font-size:1.5rem">🩺</span>
+        <span>MediScan</span>
+      </div>
+      
+      <nav style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div class="nav-item active" data-view="analysis">
+          <span>🔬</span> <span data-i18n="dashboard">Symptom Checker</span>
+        </div>
+        <div class="nav-item" data-view="patients">
+          <span>👥</span> <span data-i18n="patients">Patients</span>
+        </div>
+        <div class="nav-item" data-view="medicines">
+          <span>💊</span> <span data-i18n="medicines">Medicines</span>
+        </div>
+        <div class="nav-item" data-view="settings">
+          <span>⚙️</span> <span data-i18n="settings">Settings</span>
+        </div>
+      </nav>
+
+      <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+        <div class="nav-item" id="logoutBtn">
+          <span>🚪</span> <span data-i18n="logout">Logout</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD -->
+    <div class="app-container">
+      
+      <!-- NAVBAR -->
+      <nav class="navbar">
+        <div class="nav-left">
+          <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu" style="display: none; border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-primary); margin-right: 1rem;">☰</button>
+          <h2 id="viewTitle" style="font-weight: 800; color: var(--text-primary);">Dashboard</h2>
+        </div>
+
+        <div class="nav-right">
+          <!-- Theme Toggle -->
+          <button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+            🌙
+          </button>
+
+          <!-- Language Switcher -->
+          <div class="lang-switcher">
+            <button class="lang-btn" id="langBtn">
+              <span class="lang-flag-badge" id="langFlagBadge">🇬🇧</span>
+              <span id="langBtnLabel">English</span>
+              <span class="chevron">▼</span>
+            </button>
+            <div class="lang-dropdown" id="langDropdown">
+              <!-- Dynamically populated by JS -->
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main class="main-content-area">
+
+        <!-- VIEW: ANALYSIS -->
+        <div id="analysisView" class="view-container active">
+          <section class="hero">
+            <h1 data-i18n="hero_heading">Understand Your Symptoms</h1>
+            <p data-i18n="hero_sub">Get instant AI-powered health guidance in your language</p>
+          </section>
+
+          <section class="checker-wrapper">
+             <!-- API Status Indicator (Now optional) -->
+            <div class="api-status-dot connected" id="apiStatusDot" style="margin-bottom: 1rem;">
+              <span class="dot"></span>
+              <span id="apiStatusLabel">Simulation Mode Active</span>
+            </div>
+
+            <div class="checker-card">
+              <div class="card-header">
+                <div class="card-icon">🩺</div>
+                <div>
+                  <div class="card-title">Symptom Analysis</div>
+                  <div class="card-subtitle">AI-Powered Diagnostic Assistance</div>
+                </div>
+              </div>
+
+              <!-- Patient Select (New Integration) -->
+              <div class="form-group">
+                <label class="form-label">Run on Profile</label>
+                <select id="patientSelect" class="login-input" style="padding: 10px;">
+                  <option value="guest">Guest Session</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" data-i18n="age">Select Age Group</label>
+                <div class="age-selector">
+                  <div class="age-option">
+                    <input type="radio" name="ageGroup" id="ageChild" value="child" />
+                    <label for="ageChild">👦 <span data-i18n="age_child">Child</span></label>
+                  </div>
+                  <div class="age-option">
+                    <input type="radio" name="ageGroup" id="ageAdult" value="adult" checked />
+                    <label for="ageAdult">🧑 <span data-i18n="age_adult">Adult</span></label>
+                  </div>
+                  <div class="age-option">
+                    <input type="radio" name="ageGroup" id="ageElderly" value="elderly" />
+                    <label for="ageElderly">👴 <span data-i18n="age_elderly">Elderly</span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" data-i18n="enter_symptoms">Describe Symptoms</label>
+                <div class="quiz-chips" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                   <span class="chip" onclick="addSymptom('Fever')">🌡️ Fever</span>
+                   <span class="chip" onclick="addSymptom('Headache')">🤕 Headache</span>
+                   <span class="chip" onclick="addSymptom('Cough')">🤧 Cough</span>
+                   <span class="chip" onclick="addSymptom('Stomach Pain')">🤢 Stomach Pain</span>
+                </div>
+                <div class="symptom-input-wrapper">
+                  <textarea id="symptomsInput" class="symptom-textarea" placeholder="Enter symptoms..."></textarea>
+                  <button class="voice-mic-btn" id="micBtn">🎤</button>
+                </div>
+              </div>
+
+              <div class="action-buttons">
+                <button class="btn-analyze" id="analyzeBtn">🔬 <span data-i18n="analyze_btn">Analyze Now</span></button>
+                <button class="btn-clear" id="clearBtn"><span data-i18n="clear_btn">Clear</span></button>
+              </div>
+
+              <div class="loading-state" id="loadingState">
+                <div class="loading-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+                <div class="loading-text">Simulating Analysis...</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- RESULTS -->
+          <section class="results-section" id="resultsSection">
+            <div class="results-header">
+              <h2 class="results-title">📊 <span data-i18n="analysis_results">Analysis Report</span></h2>
+              <div class="results-actions">
+                <button class="btn-copy" id="copyBtn">📋 <span data-i18n="copy_result">Copy</span></button>
+                <button class="btn-print" id="printBtn">🖨️ <span data-i18n="print_result">Print</span></button>
+              </div>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+          </section>
+        </div>
+
+        <!-- VIEW: PATIENTS -->
+        <div id="patientsView" class="view-container">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3 data-i18n="patient_directory">Patient Directory</h3>
+            <button id="addPatientBtn" class="login-btn" style="width: auto; padding: 10px 20px;">+ <span data-i18n="new_patient">New Patient</span></button>
+          </div>
+          <div class="grid-layout" id="patientsGrid">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- VIEW: MEDICINES -->
+        <div id="medicinesView" class="view-container">
+          <div style="margin-bottom: 2rem;">
+            <h3 data-i18n="medicine_directory">Medicine Directory</h3>
+            <div class="form-group" style="margin-top: 1rem;">
+              <input type="text" id="medicineSearch" class="login-input" placeholder="Search medicines by name or condition..." />
+            </div>
+          </div>
+          <div class="grid-layout" id="medicinesGrid">
+            <!-- Rendered via JS -->
+        </div>
+
+        <!-- VIEW: SETTINGS -->
+        <div id="settingsView" class="view-container">
+          <div style="margin-bottom: 2rem;">
+            <h3 data-i18n="settings">Settings</h3>
+            <p style="color: var(--text-muted);">Manage your account and app preferences</p>
+          </div>
+
+          <div class="grid-layout" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <!-- API Configuration -->
+            <div class="data-card">
+              <div class="card-top">
+                <span class="card-icon-small">🔑</span>
+                <span class="card-tag tag-blue">API</span>
+              </div>
+              <h4 class="card-title-small">Gemini AI Configuration</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Enter your Google Gemini API key to enable real-time symptom analysis.</p>
+              <div class="form-group">
+                <input type="password" id="apiKeySettingInput" class="login-input" placeholder="AIza..." style="margin-bottom: 0.5rem;" />
+                <button id="saveApiKeyBtn" class="login-btn" style="width: 100%; padding: 10px;">Save API Key</button>
+              </div>
+              <p style="font-size: 0.75rem; color: var(--amber);" id="apiStatusMessage">SIMULATION MODE ACTIVE</p>
+            </div>
+
+            <!-- Profile Settings -->
+            <div class="data-card">
+              <div class="card-top">
+                <span class="card-icon-small">👤</span>
+                <span class="card-tag tag-violet">Profile</span>
+              </div>
+              <h4 class="card-title-small">User Profile</h4>
+              <div class="form-group">
+                <label class="form-label">Display Name</label>
+                <input type="text" id="profileNameInput" class="login-input" placeholder="Doctor / User Name" />
+              </div>
+              <button id="saveProfileBtn" class="login-btn" style="width: 100%; padding: 10px;">Update Profile</button>
+            </div>
+
+            <!-- Data Management -->
+            <div class="data-card">
+              <div class="card-top">
+                <span class="card-icon-small">💾</span>
+                <span class="card-tag tag-red">STORAGE</span>
+              </div>
+              <h4 class="card-title-small">Clear Local Data</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">This will permanently delete patients and medical history from this device.</p>
+              <button id="clearDataBtn" class="btn-clear" style="width: 100%; border-color: var(--red); color: var(--red);">Reset Application</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="patientModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><span class="card-icon-small">🧑‍⚕️</span> Add New Patient</h3>
+        <button class="modal-close" onclick="closeModal('patientModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start;">
+        <div class="form-group" style="grid-column: span 2;">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="modalPatientName" class="login-input" placeholder="e.g. John Doe" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input type="number" id="modalPatientAge" class="login-input" placeholder="e.g. 35" min="1" max="150" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select id="modalPatientGender" class="login-input" style="padding: 14px 18px;">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label class="form-label">Blood Group</label>
+          <select id="modalPatientBlood" class="login-input" style="padding: 14px 18px;">
+            <option value="Unknown">Unknown</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem;">
+        <button class="btn-clear" onclick="closeModal('patientModal')">Cancel</button>
+        <button class="btn-analyze" id="savePatientModalBtn" style="padding: 10px 24px;">Save Patient</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+      <div class="modal-icon-large" style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+      <h3 style="margin-bottom: 0.5rem; font-size: 1.4rem;">Are you sure?</h3>
+      <p id="confirmModalText" style="color: var(--text-secondary); margin-bottom: 1.5rem;">This action cannot be undone.</p>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="btn-clear" onclick="closeModal('confirmModal')">Cancel</button>
+        <button class="login-btn" id="confirmModalActionBtn" style="background: var(--red); box-shadow: 0 4px 15px rgba(220,38,38,0.3); border: none; margin-top: 0; flex: 1;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="js/locales_data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
